@@ -24,6 +24,10 @@ Open [http://localhost:8501](http://localhost:8501) for the UI or [http://localh
 
 To set the optional NCBI contact address, copy `.env.example` to `.env` and fill in `NCBI_EMAIL` before starting Compose.
 
+## Deploy the UI on Streamlit Community Cloud
+
+The Streamlit app runs the LangGraph workflow and ChromaDB in the same process when `API_BASE_URL` is not set, so it can run as a standalone Community Cloud app. In Streamlit Community Cloud, choose this repository, the `main` branch, and `ui/app.py` as the app file. The local ChromaDB data is ephemeral on Community Cloud and may be cleared when the app restarts. For durable storage or a separately hosted API, deploy the API and ChromaDB elsewhere and set `API_BASE_URL` in the app's Streamlit secrets to the API's public base URL.
+
 ## Run locally
 
 Requires Python 3.11 or newer. Using the Python launcher on Windows:

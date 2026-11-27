@@ -8,7 +8,12 @@ from datetime import date
 import requests
 import streamlit as st
 
-API_BASE_URL = os.getenv("API_BASE_URL", "http://localhost:8000").rstrip("/")
+API_BASE_URL = os.getenv("API_BASE_URL", "").rstrip("/")
+if not API_BASE_URL:
+    # Community Cloud runs Streamlit only, so keep its vector database local.
+    os.environ.setdefault("CHROMA_PATH", ".streamlit/chroma_db")
+    from research_agent.vector_store import get_vector_store
+    from research_agent.workflow import run_research
 
 st.set_page_config(page_title="Research Discovery", page_icon="🔬", layout="wide")
 st.title("Scientific Literature Discovery")
@@ -84,11 +89,34 @@ if submitted:
         }
         with st.spinner("Searching sources and indexing evidence..."):
             try:
-                response = requests.post(f"{API_BASE_URL}/search", json=payload, timeout=180)
-                response.raise_for_status()
-                result = response.json()
-            except requests.RequestException as exc:
-                detail = exc.response.text if exc.response is not None else str(exc)
+                if API_BASE_URL:
+                    response = requests.post(f"{API_BASE_URL}/search", json=payload, timeout=180)
+                    response.raise_for_status()
+                    result = response.json()
+                else:
+                    state = run_research(**payload)
+                    result = {
+                        "query": payload["query"],
+                        "papers": [paper.to_dict() for paper in state.get("papers", [])],
+                        "related_papers": state.get("related_papers", []),
+                        "indexed_count": state.get("indexed_count", 0),
+                        "warnings": [
+                            state[key]
+                            for key in (
+                                "arxiv_warning",
+                                "pubmed_warning",
+                                "storage_warning",
+                                "retrieval_warning",
+                            )
+                            if state.get(key)
+                        ],
+                    }
+            except Exception as exc:
+                detail = (
+                    exc.response.text
+                    if isinstance(exc, requests.HTTPError) and exc.response is not None
+                    else str(exc)
+                )
                 st.error(f"Research API request failed: {detail}")
             else:
                 papers = result.get("papers", [])
@@ -128,12 +156,20 @@ if submitted:
 
 with st.sidebar:
     st.subheader("Service status")
-    st.caption(f"API: {API_BASE_URL}")
-    try:
-        status = requests.get(f"{API_BASE_URL}/health", timeout=3).json()
-        if status.get("status") == "ok":
-            st.success("API and ChromaDB connected")
-        else:
-            st.warning(f"API available; ChromaDB status: {status.get('chromadb', 'unknown')}")
-    except requests.RequestException:
-        st.error("Research API is not reachable")
+    if API_BASE_URL:
+        st.caption(f"API: {API_BASE_URL}")
+        try:
+            status = requests.get(f"{API_BASE_URL}/health", timeout=3).json()
+            if status.get("status") == "ok":
+                st.success("API and ChromaDB connected")
+            else:
+                st.warning(f"API available; ChromaDB status: {status.get('chromadb', 'unknown')}")
+        except requests.RequestException:
+            st.error("Research API is not reachable")
+    else:
+        st.caption("Workflow runs in this Streamlit app")
+        try:
+            get_vector_store().health()
+            st.success("ChromaDB connected")
+        except Exception as exc:
+            st.error(f"ChromaDB is not available: {exc}")
