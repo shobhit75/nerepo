@@ -1,0 +1,21 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# Virtual environment
+venv/
+
+# Environment variables and secrets
+.env
+
+# IDE files
+.vscode/
+
+# Generated experiment data
+outputs/experiments/
+
+# ChromaDB and Python package artifacts
+chroma_db/
+*.egg-info/
+.ruff_cache/
+.pytest_cache/

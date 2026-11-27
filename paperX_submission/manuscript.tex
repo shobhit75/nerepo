@@ -1,0 +1,268 @@
+\documentclass[aps,prd,reprint,superscriptaddress,nofootinbib]{revtex4-2}
+
+\usepackage{amsmath,amssymb,bm,booktabs,graphicx,microtype}
+\usepackage{hyperref}
+\hypersetup{pdftitle={Numerical verification of the critical-coupling energy crossover for axially symmetric Abelian--Higgs vortices},pdfauthor={Shobhit Khare},pdfsubject={Abelian--Higgs vortex numerical verification},pdfkeywords={Abelian--Higgs model, vortices, Bogomolny equations, numerical methods}}
+
+\begin{document}
+
+\title{Numerical verification of the critical-coupling energy crossover for axially symmetric Abelian--Higgs vortices}
+
+\author{Shobhit Khare}
+
+\date{September 18, 2026}
+
+\begin{abstract}
+We perform an independent numerical verification of the static radial energy crossover of axially symmetric Abelian--Higgs vortices. The dimensionless coupling is normalized so that the Bogomolny point is at $\beta=1$. For windings $n=1,2,3$, the radial equations are solved as a boundary-value problem after removing the coordinate singularities with $f=r^nF$ and $a=r^2A$. The calculation is sampled at eight couplings, $0.25\leq\beta\leq4$, and the raw radial profiles and derived magnetic fields are archived. At $\beta=1$, the numerical solutions satisfy the first-order Bogomolny equations with maximum residuals below $1.5\times10^{-8}$ over the full sampled radial interval, carry the expected flux $2\pi n$, and reproduce $E_n=2\pi n$ to better than $4.1\times10^{-8}$ in the present finite-domain calculation. An independent first-order shooting integration of the Bogomolny equations agrees with the second-order collocation profiles to $1.6\times10^{-8}$ in $f$ and $4.7\times10^{-8}$ in $a$ at the largest winding. The static energy difference $\Delta E_3=E_3-E_1-E_2$ is negative for $\beta<1$ and positive for $\beta>1$. This establishes the energetic crossover in the restricted comparison between the axial $n=3$ configuration and a separated $1+2$ configuration. It is not a Hessian or dynamical instability calculation.
+\end{abstract}
+
+\keywords{Abelian--Higgs model, vortices, Bogomolny equations, Ginzburg--Landau theory, numerical methods}
+
+\maketitle
+
+\section{Introduction}
+
+Topological vortices in the Abelian--Higgs and Ginzburg--Landau models provide a standard setting for quantitative studies of nonlinear field equations and soliton interactions \cite{NielsenOlesen1973,Taubes1980,Weinberg1979}. At critical coupling, the second-order equations admit a first-order Bogomolny reduction and the energy is fixed by the vortex number \cite{Bogomolny1976,Taubes1980}. Away from criticality, coincident higher-winding and separated lower-winding configurations are no longer degenerate.
+
+The purpose of this work is deliberately narrow. We construct a fresh radial numerical implementation for axially symmetric vortices with $n=1,2,3$, verify its normalization against the Bogomolny limit, and quantify the sign of
+\begin{equation}
+\Delta E_3(\beta)=E_3(\beta)-E_1(\beta)-E_2(\beta).
+\label{eq:delta}
+\end{equation}
+A negative value means that the axial $n=3$ configuration lies below the energy of the two-sector comparison state $1+2$; a positive value means that it lies above it. We use the term \emph{energetic splitting} only for this static energy comparison. No linearized fluctuation operator is constructed here, so the paper does not claim a negative Hessian eigenvalue or a dynamical growth rate.
+
+This scope is also important in view of recent work. Speight and Winyard have computed short-range interaction data for $n=2$ and $n=3$ vortices and related the interaction coefficients to the spectral structure of the cocentered vortex \cite{SpeightWinyard2025}. The present calculation does not compete with that analysis. Its role is an independent radial energy and normalization check with a transparent computational archive.
+
+\section{Model and radial equations}
+
+We work with the dimensionless static functional
+\begin{equation}
+E=\int_{\mathbb R^2}d^2x\left[
+|D_i\phi|^2+B^2+\frac{\beta}{4}(1-|\phi|^2)^2
+\right],
+\label{eq:energy2d}
+\end{equation}
+where $D_i=\partial_i-iA_i$ and $B=\epsilon_{ij}\partial_iA_j$. The normalization of $\beta$ is chosen so that the Bogomolny point is $\beta=1$.
+
+For an axial $n$-vortex we use
+\begin{equation}
+\phi(r,\theta)=f(r)e^{in\theta},\qquad
+A_r=0,\qquad
+A_\theta=\frac{n\,a(r)}{r},
+\label{eq:ansatz}
+\end{equation}
+with
+\begin{equation}
+f(0)=a(0)=0,\qquad f(\infty)=a(\infty)=1.
+\label{eq:bc}
+\end{equation}
+The magnetic field is $B=n a'/r$, and the radial energy is
+\begin{equation}
+\begin{aligned}
+E_n=2\pi\int_0^\infty dr\,r\bigg[&f'^2+\frac{n^2(1-a)^2f^2}{r^2}
+ +\frac{n^2a'^2}{r^2}\\
+&+\frac{\beta}{4}(1-f^2)^2\bigg].
+\end{aligned}
+\label{eq:radialenergy}
+\end{equation}
+The Euler--Lagrange equations are
+\begin{align}
+f''+\frac{f'}{r}
+-\frac{n^2(1-a)^2}{r^2}f
+-\frac{\beta}{2}(f^2-1)f&=0,
+\label{eq:feq}\\
+a''-\frac{a'}{r}-f^2(1-a)&=0.
+\label{eq:aeq}
+\end{align}
+
+At $\beta=1$, the Bogomolny equations are
+\begin{align}
+f'&=\frac{n(1-a)}{r}f,
+\label{eq:bpsf}\\
+\frac{na'}{r}&=\frac{1-f^2}{2}.
+\label{eq:bpsa}
+\end{align}
+Using Eq.~\eqref{eq:bpsf}--\eqref{eq:bpsa}, the energy admits the decomposition
+\begin{equation}
+\begin{aligned}
+E_n=2\pi n+2\pi\int_0^\infty dr\,r\bigg[&
+\left(f'-\frac{n(1-a)}{r}f\right)^2\\
+&+\left(\frac{na'}{r}-\frac{1-f^2}{2}\right)^2\bigg].
+\end{aligned}
+\label{eq:bogodecomp}
+\end{equation}
+when $\beta=1$. Hence the exact critical-coupling result is $E_n=2\pi n$ for a Bogomolny solution.
+
+\section{Numerical method}
+
+Direct evaluation of Eqs.~\eqref{eq:feq}--\eqref{eq:aeq} at the origin introduces removable coordinate singularities. Rather than imposing $f(\epsilon)=a(\epsilon)=0$ at a finite cutoff, we solve for regularized variables
+\begin{equation}
+f(r)=r^nF(r),\qquad a(r)=r^2A(r).
+\label{eq:regularization}
+\end{equation}
+The resulting equations are
+\begin{equation}
+\begin{aligned}
+F''+\frac{2n+1}{r}F'&=-n^2(2A-r^2A^2)F\notag\\
+&\quad-\frac{\beta}{2}(1-r^{2n}F^2)F.
+\end{aligned}
+\label{eq:regF}
+\end{equation}
+\begin{equation}
+\begin{aligned}
+A''+\frac{3}{r}A'
+&=-r^{2n-2}F^2(1-r^2A).
+\end{aligned}
+\label{eq:regA}
+\end{equation}
+Regularity gives $F'(0)=A'(0)=0$, while at a finite outer boundary $R$ we impose
+\begin{equation}
+F(R)=R^{-n},\qquad A(R)=R^{-2}.
+\label{eq:regbc}
+\end{equation}
+The limiting equations used by the numerical routine at the origin are finite. In particular,
+\begin{equation}
+F''(0)=-\frac{[2n^2A(0)+\beta/2]F(0)}{2(n+1)},
+\label{eq:Forigin}
+\end{equation}
+and $A''(0)=-F(0)^2/4$ for $n=1$ and $A''(0)=0$ for $n>1$.
+
+The boundary-value problem is solved with a collocation method implemented through SciPy's \texttt{solve\_bvp}. The default domain is $R=30$ with an initial mesh of 300 points, an absolute solver tolerance of $2\times10^{-9}$, and adaptive refinement. Energies are evaluated on a dense uniform grid from the converged interpolant. The scan uses
+\begin{equation}
+\beta\in\{0.25,0.50,0.75,1.00\},
+\end{equation}
+and
+\begin{equation}
+\beta\in\{1.25,1.50,2.00,4.00\},\qquad n\in\{1,2,3\}.
+\end{equation}
+
+As an independent critical-point check, we also integrate the first-order Bogomolny system, Eqs.~\eqref{eq:bpsf}--\eqref{eq:bpsa}, with a separate initial-value/shooting program. The shooting parameter is the coefficient of the regular small-$r$ behavior $f\sim c r^n$. This second calculation is intended as an independent check of the $\beta=1$ profiles and normalization; it is not used to generate the general-$\beta$ scan.
+
+\section{Numerical results}
+
+The computed energies and the comparison quantity $\Delta E_3$ are summarized in Table~\ref{tab:scan}. Energies are shown in units of $2\pi$ to make the critical-coupling benchmark transparent.
+
+\begin{table*}[t]
+\caption{Radial energies for $n=1,2,3$ and the static comparison $\Delta E_3=E_3-E_1-E_2$. All entries are normalized by $2\pi$.}
+\label{tab:scan}
+\begin{ruledtabular}
+\begin{tabular}{ccccc}
+$\beta$ & $E_1/(2\pi)$ & $E_2/(2\pi)$ & $E_3/(2\pi)$ & $\Delta E_3/(2\pi)$ \\
+\midrule
+0.25 & 0.757419 & 1.391266 & 1.992349 & -0.156336 \\
+0.50 & 0.867910 & 1.662141 & 2.435504 & -0.094547 \\
+0.75 & 0.942350 & 1.850746 & 2.749131 & -0.043964 \\
+1.00 & 1.000000 & 2.000000 & 3.000000 & $+6.69\times10^{-9}$ \\
+1.25 & 1.047639 & 2.125358 & 3.212426 & +0.039429 \\
+1.50 & 1.088529 & 2.234380 & 3.398394 & +0.075485 \\
+2.00 & 1.156761 & 2.419156 & 3.716081 & +0.140165 \\
+4.00 & 1.340595 & 2.934020 & 4.616856 & +0.342241 \\
+\end{tabular}
+\end{ruledtabular}
+\end{table*}
+
+Figure~\ref{fig:energy} shows the energies as functions of $\beta$. The crossover in $\Delta E_3$ is visible directly in Fig.~\ref{fig:binding}. In the sampled range below the critical point the quantity is negative, while above the critical point it is positive.
+
+\begin{figure}[t]
+\includegraphics[width=\columnwidth]{figures/energy_vs_beta.pdf}
+\caption{Dimensionless radial energies $E_n/(2\pi)$ for $n=1,2,3$. The exact critical-coupling values are $1,2,3$.}
+\label{fig:energy}
+\end{figure}
+
+\begin{figure}[t]
+\includegraphics[width=\columnwidth]{figures/binding_vs_beta.pdf}
+\caption{Static comparison $\Delta E_3/(2\pi)=\left(E_3-E_1-E_2\right)/(2\pi)$. The horizontal line marks equality of the axial $n=3$ energy and the $1+2$ comparison energy.}
+\label{fig:binding}
+\end{figure}
+
+\subsection{Critical-coupling checks}
+
+At $\beta=1$ the computed energies are
+\begin{align}
+E_1&=6.2831852670,\\
+E_2&=12.5663705984,\\
+E_3&=18.8495559075,
+\end{align}
+while the exact values are $2\pi$, $4\pi$, and $6\pi$. The absolute deviations are below $4.1\times10^{-8}$ for the three cases. The numerical fluxes are $6.2831853072$, $12.5663706144$, and $18.8495559215$, respectively.
+
+The first-order residuals at $\beta=1$ were evaluated directly from the regularized variables, so the coordinate singularity at $r=0$ is not introduced by finite differences or by a finite inner cutoff. With
+\begin{equation}
+R_f=f'-\frac{n(1-a)}{r}f,
+\qquad
+R_a=\frac{na'}{r}-\frac{1-f^2}{2}.
+\end{equation}
+For $n=1,2,3$, the maximum residuals over the full sampled interval $0\leq r\leq R$ were
+\begin{center}
+\begin{tabular}{ccc}
+$n$ & $\|R_f\|_\infty$ & $\|R_a\|_\infty$ \\
+\hline
+1 & $1.45\times10^{-10}$ & $3.83\times10^{-10}$ \\
+2 & $1.29\times10^{-9}$ & $2.86\times10^{-9}$ \\
+3 & $7.65\times10^{-9}$ & $1.49\times10^{-8}$
+\end{tabular}
+\end{center}
+
+The corresponding squared-residual contribution from the Bogomolny decomposition is below $8\times10^{-15}$ for $n=3$ and smaller for $n=1,2$. The remaining $10^{-8}$-level difference between the numerical energy and $2\pi n$ is therefore consistent with finite-domain and quadrature errors in the reported integral.
+
+The independent first-order shooting calculation gives a maximum profile difference from the second-order regularized calculation of $5.4\times10^{-10}$ for $f$ and $5.3\times10^{-9}$ for $a$ at $n=1$, increasing to $1.55\times10^{-8}$ and $4.71\times10^{-8}$, respectively, at $n=3$. This provides an independent check of the central numerical construction.
+
+\begin{figure}[t]
+\includegraphics[width=\columnwidth]{figures/critical_profiles.pdf}
+\caption{Critical-coupling radial Higgs amplitudes $f(r)$ and gauge profiles $a(r)$ for $n=1,2,3$.}
+\label{fig:profiles}
+\end{figure}
+
+\begin{figure}[t]
+\includegraphics[width=\columnwidth]{figures/critical_magnetic_field.pdf}
+\caption{Magnetic-field profiles $B(r)=na'(r)/r$ at $\beta=1$ for $n=1,2,3$.}
+\label{fig:Bfield}
+\end{figure}
+
+\subsection{Domain and mesh tests}
+
+For $n=3$ at $\beta=1$, changing the outer boundary from $R=15$ to $R=40$ changes the computed energy by less than $2.5\times10^{-8}$ in absolute units over the tested sequence. Varying the initial mesh from 80 to 360 points changes the final energy by less than $7\times10^{-10}$ across the tested set; the adaptive solver refines each case independently. These tests are recorded in the accompanying `data/convergence.csv` file.
+
+\section{Interpretation and limitations}
+
+The sign of Eq.~\eqref{eq:delta} has a straightforward static interpretation. For $\beta<1$, the computed axial $n=3$ energy is below the $E_1+E_2$ comparison value. For $\beta>1$, it is above that value. At $\beta=1$, the Bogomolny identity fixes equality exactly in the infinite-domain theory. The numerical data are consistent with this identity and cross from negative to positive at the critical coupling.
+
+This should not be recast as a fluctuation instability. A statement that the axial $n=3$ configuration has a negative mode would require the full second variation, an appropriate treatment of gauge redundancy, identification of translational zero modes, and convergence of the nonzero eigenvalues. None of those calculations are part of the present paper. Likewise, $E_3>E_1+E_2$ is a comparison with one separated partition and is not, by itself, a proof of the globally minimizing configuration among all non-axisymmetric three-vortex fields.
+
+The numerical role of this paper is therefore reproducibility and normalization control. The general-$\beta$ calculation uses the regularized second-order equations, while the critical point is checked independently with the first-order Bogomolny system. The raw radial profiles, magnetic fields, numerical tables, and source code are included with the manuscript.
+
+\section{Conclusion}
+
+We have reconstructed and independently checked the radial Abelian--Higgs vortex calculation for windings $n=1,2,3$. The regularized boundary-value formulation removes the artificial finite-cutoff boundary condition at the coordinate origin. Across the sampled coupling range, the static quantity $\Delta E_3=E_3-E_1-E_2$ is negative below $\beta=1$ and positive above it, with equality at the critical coupling fixed by the Bogomolny identity. At $\beta=1$, the radial fields reproduce the expected flux and energy to high numerical accuracy, and an independent first-order shooting calculation reproduces the critical profiles.
+
+The result is a numerical verification of a standard Abelian--Higgs energy crossover. It is not presented as a new interaction law, a new topological theorem, or a fluctuation-spectrum instability result.
+
+\section*{Data availability}
+The complete numerical source code, profile data, convergence data, independent Bogomolny cross-check, and figure-generation scripts are supplied with this manuscript package. For journal submission, the same archive should be deposited as formal supplementary material or in a public persistent repository with a DOI, and the resulting link should replace this package-level statement.
+
+\section*{AI-use disclosure}
+An AI-based tool was used during manuscript drafting, software organization, and numerical-analysis assistance. The author is responsible for the equations, computational procedure, numerical results, interpretation, and final manuscript contents.
+
+\begin{acknowledgments}
+The author thanks the developers of NumPy, SciPy, and Matplotlib for the open-source numerical tools used in the calculations.
+\end{acknowledgments}
+
+\begin{thebibliography}{99}
+
+\bibitem{NielsenOlesen1973}
+H. B. Nielsen and P. Olesen, Vortex-line models for dual strings, Nucl. Phys. B \textbf{61}, 45 (1973).
+
+\bibitem{Bogomolny1976}
+E. B. Bogomol'nyi, Stability of classical solutions, Sov. J. Nucl. Phys. \textbf{24}, 449 (1976).
+
+\bibitem{Taubes1980}
+C. H. Taubes, Arbitrary $N$-vortex solutions to the first order Ginzburg--Landau equations, Commun. Math. Phys. \textbf{72}, 277 (1980).
+
+\bibitem{Weinberg1979}
+E. J. Weinberg, Multivortex solutions of the Ginzburg--Landau equations, Phys. Rev. D \textbf{19}, 3008 (1979).
+
+\bibitem{SpeightWinyard2025}
+M. Speight and T. Winyard, Short-range intervortex forces, Phys. Rev. D \textbf{112}, 055024 (2025).
+
+\end{thebibliography}
+
+\end{document}
